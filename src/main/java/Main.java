@@ -7,48 +7,36 @@ public class Main extends GameApp
     private Player player;
 
     @Override
-    public void settings()
+    public void settings() 
     {
         size(640, 400);
     }
 
     @Override
-    public void setup()
+    public void setup() 
     {
-        player = new Player(width()/2 - 12, height()/2 -12);
+        player = new Player(width() / 2 - 12, height() / 2 - 12);
         showGame();
     }
 
     @Override
-    public void update(double seconds)
+    public void update(double seconds) 
     {
         int horizontal = 0;
-        int vertical = 0;
 
-        if(keyDown(Key.LEFT))
-        {
-            horizontal--;
-        }
-        if(keyDown(Key.RIGHT))
-        {
-            horizontal++;
-        }
-        if(keyDown(Key.UP))
-        {
-            vertical--;
-        }
-        if(keyDown(Key.DOWN))
-        {
-            vertical++;
-        }
+        if (keyDown(Key.LEFT)) horizontal--;
+        if (keyDown(Key.RIGHT)) horizontal++;
 
-        player.update(horizontal, vertical, seconds, width(), height());
+        boolean jumpPressed = keyPressed(Key.UP);
+        boolean dashPressed = keyPressed(Key.D);
+
+        player.update(horizontal, jumpPressed, dashPressed, seconds, width(), height());
     }
 
     @Override
-    public void draw()
+    public void draw() 
     {
-        background(Color.rgb(240, 248, 255));
+        background(Color.rgb(255, 255, 255));
         player.draw(this);
     }
 }

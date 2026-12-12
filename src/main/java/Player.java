@@ -1,30 +1,76 @@
 import zero.Color;
 import zero.GameApp;
 
-public class Player {
+public class Player 
+{
     private double x;
     private double y;
-    private static double size = 24;
-    private static double speed = 200;
+    private static final double size = 24;
 
-    public Player(double startX, double startY)
+    private static final double moveSpeed = 200;
+    private static final double gravity = 900;
+    private static final double jumpSpeed = 360;
+
+    private static final double dashSpeed = 500;
+    private static final double dashDuration = 0.15;
+
+    private double verticalSpeed = 0;
+    private double dashTimeLeft = 0;
+    private int jumpsUsed = 0;
+    private int facing = 1; 
+    private boolean dashAvailable = true;
+
+    public Player(double startX, double startY) 
     {
         x = startX;
         y = startY;
     }
 
-    public void update(int horizontal, int vertical, double seconds, double canvasWidth, double canvasHeight)
-    {
-        x = x + horizontal * speed * seconds;
-        y = y + vertical * speed * seconds;
+    public void update(int horizontal, boolean jumpPressed, boolean dashPressed, double seconds, double canvasWidth, double canvasHeight) {
+        if (horizontal < 0) facing = -1;
+        if (horizontal > 0) facing = 1;
+//ebufeiefifijeijifi very important line here shows total jumps
+        if (jumpPressed && jumpsUsed < 5) 
+        {
+            verticalSpeed = -jumpSpeed;
+            jumpsUsed++;
+        }
 
+        if (dashPressed && dashAvailable) 
+        {
+            dashTimeLeft = dashDuration;
+            dashAvailable = false;
+        }
+
+        if (dashTimeLeft > 0) 
+        {
+            dashTimeLeft = Math.max(0, dashTimeLeft - seconds);
+            x += facing * dashSpeed * seconds;
+        } else 
+        {
+            x += horizontal * moveSpeed * seconds;
+        }
+
+        verticalSpeed += gravity * seconds;
+        y += verticalSpeed * seconds;
+
+        
         x = Math.max(0, Math.min(x, canvasWidth - size));
-        y = Math.max(0, Math.min(y, canvasHeight - size));
+
+        
+        double floorY = canvasHeight - size;
+        if (y >= floorY) 
+        {
+            y = floorY;
+            verticalSpeed = 0;
+            jumpsUsed = 0;
+            dashAvailable = true;
+        }
     }
-    public void draw(GameApp app)
+
+    public void draw(GameApp app) 
     {
-        app.fill(Color.rgb(100, 149, 247));
+        app.fill(Color.rgb(195, 0, 212));
         app.rect(x, y, size, size);
     }
-
 }

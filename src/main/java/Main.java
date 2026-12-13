@@ -5,6 +5,7 @@ import zero.Key;
 public class Main extends GameApp 
 {
     private Player player;
+    private Platform[] platforms;
 
     @Override
     public void settings() 
@@ -16,6 +17,10 @@ public class Main extends GameApp
     public void setup() 
     {
         player = new Player(width() / 2 - 12, height() / 2 - 12);
+        platforms = new Platform[] 
+        {
+            new Platform(70, 300, 20, 200)
+        };
         showGame();
     }
 
@@ -31,12 +36,20 @@ public class Main extends GameApp
         boolean dashPressed = keyPressed(Key.D);
 
         player.update(horizontal, jumpPressed, dashPressed, seconds, width(), height());
+        for (Platform platform : platforms) 
+        {
+            player.landOn(platform);
+        }
     }
 
     @Override
     public void draw() 
     {
         background(Color.rgb(255, 255, 255));
+        for (Platform platform : platforms) 
+        {
+            platform.draw(this);
+        }
         player.draw(this);
     }
 }

@@ -19,16 +19,26 @@ public class Player
     private int jumpsUsed = 0;
     private int facing = 1; 
     private boolean dashAvailable = true;
+    private double previousY;
 
     public Player(double startX, double startY) 
     {
         x = startX;
         y = startY;
+        previousY = y;
     }
 
-    public void update(int horizontal, boolean jumpPressed, boolean dashPressed, double seconds, double canvasWidth, double canvasHeight) {
-        if (horizontal < 0) facing = -1;
-        if (horizontal > 0) facing = 1;
+    public void update(int horizontal, boolean jumpPressed, boolean dashPressed, double seconds, double canvasWidth, double canvasHeight)
+    {
+        previousY = y;
+        if (horizontal < 0)
+            {
+                facing = -1;
+            }
+        if (horizontal > 0) 
+            {
+                facing = 1;
+            }
 //ebufeiefifijeijifi very important line here shows total jumps
         if (jumpPressed && jumpsUsed < 5) 
         {
@@ -72,5 +82,22 @@ public class Player
     {
         app.fill(Color.rgb(195, 0, 212));
         app.rect(x, y, size, size);
+    }
+    public void landOn(Platform platform)
+    {
+        double previousBottom = previousY + size;
+        double currentBottom = y + size;
+        boolean overlaps = x + size > platform.getX() && x < platform.getX() + platform.getWidth();
+
+        boolean fallingOnTop = verticalSpeed >= 0 && previousBottom <= platform.getY() && currentBottom >= platform.getY();
+
+        if(overlaps && fallingOnTop)
+        {
+            y = platform.getY() - size;
+            verticalSpeed = 0;
+            jumpsUsed = 0;
+            dashAvailable = true;
+        }
+    
     }
 }
